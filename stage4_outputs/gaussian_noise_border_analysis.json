@@ -1,0 +1,34 @@
+[
+  {
+    "severity": "S2",
+    "images_sampled": 30,
+    "predictions_checked": 150,
+    "border_prediction_pct": 97.33333333333333,
+    "images_where_all_top5_are_border_pct": 86.66666666666667,
+    "avg_distance_to_nearest_gt_px": 350.06921993968456
+  },
+  {
+    "severity": "S3",
+    "images_sampled": 30,
+    "predictions_checked": 150,
+    "border_prediction_pct": 100.0,
+    "images_where_all_top5_are_border_pct": 100.0,
+    "avg_distance_to_nearest_gt_px": 333.96338611244835
+  },
+  {
+    "severity": "S4",
+    "images_sampled": 30,
+    "predictions_checked": 150,
+    "border_prediction_pct": 100.0,
+    "images_where_all_top5_are_border_pct": 100.0,
+    "avg_distance_to_nearest_gt_px": 325.26496900217484
+  },
+  {
+    "severity": "S5",
+    "images_sampled": 30,
+    "predictions_checked": 150,
+    "border_prediction_pct": 100.0,
+    "images_where_all_top5_are_border_pct": 100.0,
+    "avg_distance_to_nearest_gt_px": 357.53895934703246
+  }
+]

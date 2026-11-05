@@ -1,0 +1,29 @@
+﻿Table 17: Mann-Whitney U Test -- Baseline Calibration, YOLOv8 vs RT-DETR
+Clean DENTEX 2023 Test Set, Under Temperature Scaling
+QUADRANT-BASED (n=4 per group, per quadrant of Table 10) -- see caveat below
+
+[Expected Calibration Error (ECE)]
+  Mean YOLOv8=0.0837  Mean RT-DETR=0.0136  Diff=+0.0702
+  U=16.00  p=0.02857  Bonferroni-adj p (n=3)=0.08571  Sig=False
+  Cohen's d=3.6326 (Large)
+  YOLOv8 quadrant values: [0.0489, 0.1128, 0.0926, 0.0807]
+  RT-DETR quadrant values: [0.0096, 0.0081, 0.0186, 0.018]
+
+[Maximum Calibration Error (MCE)]
+  Mean YOLOv8=0.5626  Mean RT-DETR=0.6502  Diff=-0.0876
+  U=4.00  p=0.3429  Bonferroni-adj p (n=3)=1  Sig=False
+  Cohen's d=-0.5469 (Medium)
+  YOLOv8 quadrant values: [0.5656, 0.4135, 0.4586, 0.8126]
+  RT-DETR quadrant values: [0.5834, 0.4983, 0.6999, 0.8191]
+
+[Detection Calibration Error (D-ECE)]
+  Mean YOLOv8=0.1473  Mean RT-DETR=0.0400  Diff=+0.1073
+  U=16.00  p=0.02857  Bonferroni-adj p (n=3)=0.08571  Sig=False
+  Cohen's d=3.5834 (Large)
+  YOLOv8 quadrant values: [0.0967, 0.1908, 0.1683, 0.1333]
+  RT-DETR quadrant values: [0.0341, 0.0294, 0.0492, 0.0472]
+
+CAVEAT: n=4 per group (one value per FDI quadrant, from Table 10).
+This is our team's best-supported reading of an underspecified methodology --
+not explicitly confirmed in the approved proposal. Statistical power at n=4 is low;
+a non-significant result here should not be read as strong evidence of no difference.

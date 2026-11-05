@@ -1,0 +1,17 @@
+﻿Table 16: ECE/MCE/D-ECE Reduction Magnitude, mAP@0.50 Safety Invariant
+mAP Safety Invariant = # of 20 OOD conditions where recalibrated mAP50 >= raw mAP50
+(per Appendix 1: 'confirming that neither recalibration method will reduce
+ mAP@0.50 below the pre-recalibration baseline')
+
+[yolov8]
+  ECE Reduction        -- TS: +0.0088   DCN: +0.0356
+  MCE Reduction        -- TS: +0.0404   DCN: +0.0543
+  D-ECE Reduction      -- TS: -0.0216   DCN: -0.0090
+  mAP Safety Invariant -- TS: 20/20 held         DCN: 20/20 held
+
+[rtdetr]
+  ECE Reduction        -- TS: +0.0041   DCN: +0.0151
+  MCE Reduction        -- TS: -0.0235   DCN: +0.2103
+  D-ECE Reduction      -- TS: +0.0062   DCN: +0.0247
+  mAP Safety Invariant -- TS: 20/20 held         DCN: 20/20 held
+
