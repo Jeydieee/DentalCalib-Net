@@ -1,3 +1,4 @@
+# same training with plain unweighted BCE, for comparison
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

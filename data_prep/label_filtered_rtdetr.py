@@ -1,3 +1,4 @@
+# labels the filtered RT-DETR predictions 1/0 by IoU >= 0.50; writes labeled_predictions/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:
@@ -63,6 +64,7 @@ def label_predictions(predictions_data, gt_by_filename, iou_threshold=0.50):
                 iou = compute_iou(pred_box, gt_box)
                 if iou > best_iou:
                     best_iou = iou
+            # correct when the best-overlapping ground-truth box has IoU >= 0.50
             label = 1 if best_iou >= iou_threshold else 0
 
             new_pred = dict(pred)

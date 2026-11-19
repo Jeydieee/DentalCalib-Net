@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 14: YOLOv8 raw vs TS vs DentalCalib-Net per condition; reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

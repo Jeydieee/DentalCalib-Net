@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 20: Wilcoxon signed-rank, pre vs post recalibration (TS, DentalCalib-Net); reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

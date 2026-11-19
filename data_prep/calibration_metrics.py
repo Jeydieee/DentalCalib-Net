@@ -1,3 +1,4 @@
+# ECE, MCE, D-ECE and RMSD on equal-width confidence bins (15 by default); every metric script imports this
 from __future__ import annotations
 
 import numpy as np
@@ -42,6 +43,7 @@ def _validate(confidences, labels, ious=None):
 
 
 def _bin_indices(values, n_bins):
+    # bins are (lo, hi], so a confidence of exactly 1.0 falls in the last bin
     idx = np.ceil(values * n_bins).astype(int) - 1
     return np.clip(idx, 0, n_bins - 1)
 

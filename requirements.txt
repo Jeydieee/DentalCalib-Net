@@ -1,0 +1,16 @@
+numpy==2.5.2
+scipy==1.18.1
+pandas==3.0.5
+scikit-learn==1.9.0
+matplotlib==3.11.1
+opencv-python==5.0.0.93
+imgaug==0.4.0
+
+# CPU wheel by default; the thesis used CUDA 12.1 (install from pytorch.org for a GPU build)
+torch==2.14.0
+
+# Only for the optional D-ECE cross-check in data_prep/calibration_metrics.py (use_netcal=True)
+# netcal
+
+# Only to re-run YOLOv8 / RT-DETR training and inference; those steps ran outside this repo
+# ultralytics

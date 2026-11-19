@@ -1,3 +1,4 @@
+# AUROC and AP of raw vs DentalCalib-Net v2 confidences on the validation images left out of training
 try:
     from .paths import project_path
 except ImportError:
@@ -51,6 +52,7 @@ def evaluate(name, gt_all):
     imgs = np.unique(groups)
     rng = np.random.RandomState(SEED)
     rng.shuffle(imgs)
+    # same seed and shuffle as train_dentalcalib_net_v2.py, so these are the images it held out
     val_imgs = set(imgs[: int(len(imgs) * 0.2)])
     va = np.array([g in val_imgs for g in groups])
 

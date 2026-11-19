@@ -1,3 +1,4 @@
+# looks up an image by ID or filename in the merged pool and prints its annotations and split; run from the repo root
 from data_prep.paths import project_path
 
 import json

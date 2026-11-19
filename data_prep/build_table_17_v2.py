@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 17: Mann-Whitney U on baseline calibration, YOLOv8 vs RT-DETR, per quadrant; reads table_10_per_quadrant_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

@@ -1,3 +1,4 @@
+# ablation of DentalCalib-Net v2 on held-out validation images: feature groups, clean-only, weighting, split, weight decay
 try:
     from .paths import project_path
 except ImportError:
@@ -21,6 +22,7 @@ from eval_v2_map_heldout import auroc, ap_of, VEC, GT_JSON
 
 EVAL_SEED = 42   # same 40 evaluation images as before
 
+# vector columns: 0 raw confidence, 1-4 box geometry, 5-7 quality features; drop= lists columns to remove
 DEFAULTS = dict(drop=[], clean_only=False, weighted=False, box_split=False, wd=1e-4)
 VARIANTS = {
     "full":       dict(),

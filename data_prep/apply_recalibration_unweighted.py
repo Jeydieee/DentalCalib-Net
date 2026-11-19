@@ -1,3 +1,4 @@
+# same as apply_recalibration.py (kept in v1_archive/data_prep/) with the unweighted-BCE DentalCalib-Net; writes recalibrated_predictions_unweighted/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

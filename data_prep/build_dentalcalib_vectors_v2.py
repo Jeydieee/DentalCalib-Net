@@ -1,3 +1,4 @@
+# same 8-value vectors, pooling clean and corrupted validation predictions; writes training_vectors_v2/
 try:
     from .paths import project_path
 except ImportError:

@@ -1,3 +1,4 @@
+# draws RT-DETR predictions and ground truth on Gaussian-noise images to inspect the border pattern; writes visual_check/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

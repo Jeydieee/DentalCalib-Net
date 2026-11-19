@@ -1,3 +1,4 @@
+# min-max scales an image to [0, 1], with a quick check
 import cv2
 import numpy as np
 from pathlib import Path

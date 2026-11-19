@@ -1,3 +1,4 @@
+# adds per-quadrant AP@0.50 to table_10_per_quadrant_v2 and checks the overall AP against calibration_results_v2.csv
 from __future__ import annotations
 try:
     from .paths import project_path
@@ -16,7 +17,9 @@ from assign_quadrants_v2 import assign_quadrant
 MODELS = ["yolov8", "rtdetr"]
 CONF_KEYS = {"raw": "confidence_raw", "ts": "confidence_ts", "dcn": "confidence_dcn"}
 QUADRANTS = [1, 2, 3, 4]
+# impacted ground-truth boxes in the 201 test images
 EXPECTED_GT = 175
+# allowed gap between the recomputed and the stored mAP
 TOL = 1e-6
 
 QUAD_DIR = project_path("stage4_outputs", "quadrant_labeled_predictions_v2")

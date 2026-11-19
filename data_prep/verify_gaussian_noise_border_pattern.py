@@ -1,3 +1,4 @@
+# checks whether RT-DETR's top predictions on Gaussian noise S2-S5 sit at the image border
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

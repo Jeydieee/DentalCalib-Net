@@ -1,3 +1,4 @@
+# lists the diagnosis terms used in the LabelMe test labels and the labels that fail to parse
 import json
 import re
 from pathlib import Path

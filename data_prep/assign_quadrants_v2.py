@@ -1,4 +1,5 @@
-﻿import json
+﻿# same quadrant tagging on the v2 recalibrated predictions; writes quadrant_labeled_predictions_v2/
+import json
 from pathlib import Path
 try:
     from .paths import project_path, raw_data_path

@@ -1,3 +1,4 @@
+# converts the Turkish-labelled LabelMe test annotations to DENTEX-style JSON (impacted and caries only)
 import json
 import re
 from pathlib import Path

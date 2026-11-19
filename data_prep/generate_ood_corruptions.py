@@ -1,3 +1,4 @@
+# builds the 20 corrupted test sets (4 corruptions x 5 severities); writes dataset_split/ood/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

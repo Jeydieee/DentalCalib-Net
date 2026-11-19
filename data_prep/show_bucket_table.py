@@ -1,3 +1,4 @@
+# prints how many images have 0, 1 or 2+ impacted teeth, overall and per split (read-only)
 try:
     from .paths import project_path
 except ImportError:

@@ -1,3 +1,4 @@
+# compares original and unweighted DentalCalib-Net metrics, averaged over the 21 conditions
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

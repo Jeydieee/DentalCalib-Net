@@ -1,3 +1,4 @@
+# checks that every annotation belongs to an image, lies inside it and has a positive size
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

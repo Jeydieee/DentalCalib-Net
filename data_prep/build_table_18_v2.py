@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 18: Spearman correlation of mAP@0.50 vs ECE per model and corruption, TS; reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

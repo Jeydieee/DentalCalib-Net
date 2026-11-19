@@ -1,14 +1,5 @@
-"""Build frontend/data/reliability_bins.json from the v2 predictions.
-
-Same schema as the v1 export (export_reliability_bins.py), but reads
-stage4_outputs/quadrant_labeled_predictions_v2/ (confidence_raw, confidence_ts,
-confidence_dcn, label) and uses the same 15-bin function as calibration_metrics.py.
-
-After writing, ECE recomputed from the exported bins is checked against
-stage5_outputs/calibration_results_v2.csv for every row; any difference aborts.
-
-Run from the repo root:  python data_prep/export_reliability_bins_v2.py
-"""
+# builds frontend/data/reliability_bins.json from the v2 predictions with the 15-bin function of calibration_metrics.py
+# then checks ECE from the bins against calibration_results_v2.csv for every row and aborts on any difference
 try:
     from .paths import project_path
 except ImportError:

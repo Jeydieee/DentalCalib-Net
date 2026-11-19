@@ -1,3 +1,4 @@
+# same corruptions on the validation images with a different seed; writes dataset_split/ood_val/
 try:
     from .paths import project_path
 except ImportError:

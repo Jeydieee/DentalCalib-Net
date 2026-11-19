@@ -1,3 +1,4 @@
+# applies clean-fit TS, mixed-fit TS and DentalCalib-Net v2 to the raw predictions; writes recalibrated_predictions_v2*/
 try:
     from .paths import project_path
 except ImportError:

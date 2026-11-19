@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 13: RMSD of YOLOv8 and RT-DETR under TS; reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

@@ -1,3 +1,4 @@
+# the three image-quality features (sharpness, exposure, JPEG blockiness), with a demo on sample images
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

@@ -1,16 +1,5 @@
-"""Verify frontend/data/ against the v2 sources and the thesis tables.
-
-Checks (prints PASS/FAIL per line, exits 1 on any failure):
-  - row counts (clean + 20 corrupted conditions x 2 models x 3 confidence types)
-  - frontend calibration_results.json == stage5 v2 CSV (every metric)
-  - per_image DCN/raw/TS confidences, labels and quadrants == v2 predictions
-  - reliability bins reproduce every ECE in the v2 CSV
-  - thesis spot-checks (clean ECE / MCE / D-ECE / mAP@0.50, per-quadrant AP@0.50)
-  - all-20 averages == thesis Table 14 (YOLOv8) and Table 15 (RT-DETR) averages, and Table 16 reductions (both models)
-  - no v1 reference left in frontend/{index.html,script.js,style.css}
-
-Run from the repo root:  python data_prep/verify_frontend_v2.py
-"""
+# checks frontend/data/ against the v2 sources and the thesis tables (clean metrics, per-quadrant AP, Table 14-16 averages)
+# prints PASS/FAIL per check and exits 1 on any failure; run from the repo root
 try:
     from .paths import project_path
 except ImportError:

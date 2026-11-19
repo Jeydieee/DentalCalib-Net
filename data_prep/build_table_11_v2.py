@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 11: ECE delta, Spearman and decoupling coefficient for YOLOv8 under TS; reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

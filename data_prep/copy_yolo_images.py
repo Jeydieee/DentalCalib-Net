@@ -1,3 +1,4 @@
+# copies the train/val images that have a label file into yolo_dataset/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

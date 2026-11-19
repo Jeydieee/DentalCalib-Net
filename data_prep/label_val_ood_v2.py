@@ -1,3 +1,4 @@
+# filters (RT-DETR top-50) and labels predictions on the corrupted validation images; writes the *_v2 folders
 try:
     from .paths import project_path
 except ImportError:
@@ -10,6 +11,7 @@ from label_filtered_rtdetr import load_ground_truth, process_prediction_file
 
 CORRUPTION_TYPES = ['gaussian_noise', 'motion_blur', 'brightness_variation', 'jpeg_compression']
 SEVERITIES = ['S1', 'S2', 'S3', 'S4', 'S5']
+# same top-K as the test predictions
 K = 50
 
 GT_PATH = project_path("data_prep", "repool_output", "dentex_merged_1005_resized.json")

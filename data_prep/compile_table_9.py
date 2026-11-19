@@ -1,3 +1,4 @@
+# thesis Table 9: clean-test calibration and mAP@0.50 per model; reads calibration_results.json
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

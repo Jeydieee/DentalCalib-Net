@@ -1,3 +1,4 @@
+# project and raw-data path helpers built from the repo root, so scripts run from any folder
 import os
 from pathlib import Path
 

@@ -1,4 +1,5 @@
-﻿try:
+﻿# Table 19 recomputed without Gaussian noise (n = 12 per group) on the v2 predictions
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

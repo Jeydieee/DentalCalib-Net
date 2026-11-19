@@ -1,3 +1,4 @@
+# merges the DENTEX train, validation and test annotations into one pool with unique IDs; writes dentex_merged_1005.json
 import json
 from pathlib import Path
 try:

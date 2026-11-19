@@ -1,3 +1,4 @@
+# python and editor files
 __pycache__/
 *.py[cod]
 .venv/
@@ -9,13 +10,24 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+.claude/
+.pytest_cache/
+node_modules/
 
+# datasets and images, downloaded separately
 /dataset_split/
 /yolo_dataset/
 /frontend/images/
+/DENTEX 2023/
+/training_data/
+/validation_data/
+/test_data/
+*.zip
 
+# first version archive (stays committed; this rule only blocks new files)
 /v1_archive/
 
+# stage 4 intermediates, regenerated or downloaded; the small final models stay committed
 /stage4_outputs/*
 !/stage4_outputs/dentalcalib_net_models_v2/
 !/stage4_outputs/dentalcalib_net_models_v2_mixed/

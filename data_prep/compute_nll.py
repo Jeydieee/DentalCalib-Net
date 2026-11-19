@@ -1,3 +1,4 @@
+# NLL of raw and TS confidences per model and condition; writes nll_results.csv
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

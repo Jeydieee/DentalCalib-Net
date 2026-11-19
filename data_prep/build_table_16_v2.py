@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 16: ECE/MCE/D-ECE reduction and mAP stability, TS vs DentalCalib-Net; reads calibration_results_v2.csv
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

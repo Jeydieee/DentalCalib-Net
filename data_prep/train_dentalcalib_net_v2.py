@@ -1,3 +1,4 @@
+# trains DentalCalib-Net v2 on clean + corrupted validation vectors, image-level split; writes dentalcalib_net_models_v2_mixed/
 try:
     from .paths import project_path
 except ImportError:
@@ -45,6 +46,7 @@ def train_v2(X, y, groups, name, epochs=300, patience=15,
     imgs = np.unique(groups)
     rng = np.random.RandomState(seed)
     rng.shuffle(imgs)
+    # 20% of the images are held out for early stopping
     val_imgs = set(imgs[: int(len(imgs) * 0.2)])
     is_val = np.array([g in val_imgs for g in groups])
     tr, va = ~is_val, is_val

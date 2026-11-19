@@ -1,3 +1,4 @@
+# compares the unweighted DentalCalib-Net's mean confidence with the true positive rate (overconfidence check)
 try:
     from .paths import project_path, raw_data_path
 except ImportError:
@@ -9,7 +10,7 @@ import torch
 import torch.nn as nn
 
 class DentalCalibNet(nn.Module):
-    """Must match the architecture in train_dentalcalib_net.py exactly."""
+    """Must match the architecture in train_dentalcalib_net.py (kept in v1_archive/data_prep/) exactly."""
     def __init__(self, input_dim=8):
         super().__init__()
         self.fc1 = nn.Linear(input_dim, 64)

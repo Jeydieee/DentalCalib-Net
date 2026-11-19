@@ -1,3 +1,4 @@
+# converts the train/val COCO annotations to YOLO label files (class 0 = impacted); writes yolo_dataset/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

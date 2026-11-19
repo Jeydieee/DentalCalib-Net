@@ -1,3 +1,4 @@
+# recomputes validation mAP@0.50 with the stage 5 matching, to compare with the Ultralytics training-time value
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

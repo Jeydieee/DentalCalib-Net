@@ -1,3 +1,4 @@
+# keeps the K highest-confidence RT-DETR predictions per image (K = 50); writes rtdetr_filtered/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:
@@ -6,6 +7,7 @@ except ImportError:
 import json
 from pathlib import Path
 
+# K = 50 is used for every RT-DETR file, including the corrupted validation set
 def filter_top_k(predictions_data, k=50):
     """Keep only the top-K highest-confidence predictions per image."""
     filtered = []

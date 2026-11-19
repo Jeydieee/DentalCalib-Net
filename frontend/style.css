@@ -988,8 +988,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 /* Pipeline diagram: spread the stages across the full page width */
 .pipeline-split { justify-content: space-between; }
 
-/* Auditor (side-by-side layout): metrics sit right beside the image and use the
-   remaining width instead of being pushed to the far edge of the card. */
+/* Auditor side-by-side layout: metrics sit beside the image and use the remaining card width */
 @media (min-width: 1450px) {
   .model-compare .model-row {
     grid-template-columns: minmax(0, 380px) minmax(0, 1fr);

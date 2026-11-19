@@ -1,3 +1,5 @@
+# ECE, MCE, D-ECE, RMSD and mAP@0.50 for every model, condition and confidence type; writes calibration_results.*
+# defaults point at the first-version folders; pass --recal-dir and --out-csv/--out-json for other versions
 from __future__ import annotations
 
 import argparse
@@ -45,9 +47,12 @@ IOU_KEY = "best_iou"
 
 N_BINS = 15
 DECE_N_BINS = 15
+# every populated bin counts
 MIN_BIN_COUNT = 1
+# all-point interpolated AP, as in compute_map.py
 MAP_METHOD = "all_point"
 
+# impacted ground-truth boxes in the 201 test images
 GT_COUNT = 175
 GT_JSON = ROOT_DIR / "data_prep/repool_output/dentex_merged_1005_resized.json"
 

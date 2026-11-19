@@ -1,3 +1,4 @@
+# fits one temperature per model on clean validation predictions by minimising NLL; writes temperature_scaling_params.json
 try:
     from .paths import project_path, raw_data_path
 except ImportError:
@@ -11,6 +12,7 @@ from pathlib import Path
 
 def confidence_to_logit(conf, eps=1e-7):
     """Invert sigmoid to recover the logit from a confidence score."""
+    # keeps the logit finite when a confidence is exactly 0 or 1
     conf = np.clip(conf, eps, 1 - eps)
     return np.log(conf / (1 - conf))
 

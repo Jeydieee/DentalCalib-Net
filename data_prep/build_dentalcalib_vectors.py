@@ -1,3 +1,4 @@
+# builds the 8-value DentalCalib-Net input (confidence, box, 3 quality features) per prediction; writes training_vectors/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

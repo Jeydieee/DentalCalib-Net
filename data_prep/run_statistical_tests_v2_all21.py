@@ -1,4 +1,6 @@
-﻿from __future__ import annotations
+﻿# same tests over all 21 conditions
+# default output paths equal run_statistical_tests_v2.py's: pass --out-json/--out-csv to keep both
+from __future__ import annotations
 
 import argparse
 import json

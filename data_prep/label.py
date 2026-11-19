@@ -1,3 +1,4 @@
+# counts impacted teeth per image and buckets them as 0, 1 or 2+ for the stratified split; writes strat_labels.json
 try:
     from .paths import project_path
 except ImportError:

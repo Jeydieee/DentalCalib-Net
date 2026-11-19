@@ -1,3 +1,4 @@
+# thesis Table 21: Cohen's d of the NLL improvement, raw vs TS; reads nll_results.csv
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

@@ -1,3 +1,4 @@
+# resizes the DENTEX images to 640x640 grayscale per split and rescales the boxes; writes dataset_split/
 try:
     from .paths import project_path, raw_data_path
 except ImportError:
@@ -9,6 +10,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
+# input size of both detectors
 TARGET_SIZE = 640
 
 SOURCE_DIRS = [

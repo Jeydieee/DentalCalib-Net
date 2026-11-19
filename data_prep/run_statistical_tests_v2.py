@@ -1,4 +1,5 @@
-﻿from __future__ import annotations
+﻿# statistical tests (groups A-D) on the 17 usable conditions, Gaussian noise S2-S5 excluded
+from __future__ import annotations
 
 import argparse
 import json
@@ -25,6 +26,7 @@ CONDITIONS = ["clean"] + [
     for sev in (1, 2, 3, 4, 5)
 ]
 
+# Gaussian noise S2-S5 are degenerate (mAP = 0), which leaves clean + 16 conditions
 CONDITIONS = [c for c in CONDITIONS if c not in
               {"gaussian_noise_S2", "gaussian_noise_S3", "gaussian_noise_S4", "gaussian_noise_S5"}]
 

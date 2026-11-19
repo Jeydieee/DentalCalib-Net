@@ -1,4 +1,5 @@
-﻿from __future__ import annotations
+﻿# thesis Table 10 on the v2 predictions; writes table_10_per_quadrant_v2.*
+from __future__ import annotations
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

@@ -1,3 +1,4 @@
+# same quality features for the corrupted validation images; writes quality_features_val_ood_v2.json
 try:
     from .paths import project_path
 except ImportError:

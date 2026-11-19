@@ -1,26 +1,5 @@
-/* ==========================================================
-   DentalCalib-Net UI — Confidence Calibration Benchmark for
-   Impacted Tooth Detection (YOLOv8 / RT-DETR / DentalCalib-Net).
-
-   Data sources: precomputed calibration metrics, reliability
-   bins and per-image predictions, exported from the thesis's
-   Stage 5 pipeline (see /data and /images). Pages 1-3
-   (Live OPG Auditor, Benchmark Explorer, Reliability Viewer) read
-   real data via the loaders below (loadCalibrationData,
-   loadReliabilityBins, loadPerImagePredictions,
-   loadTestImageList).
-
-   Page 4 (OOD Degradation Curves) also reads real data -- see
-   renderDegradationChart() and renderDegTable() below. Spearman
-   rho, p-values and the Coupled / Decoupled status are computed
-   live from calibration_results.json for the selected method
-   (Raw / TS / DCN); the chart and ECE@S5 / mAP@S5 numbers use
-   the same rows.
-
-   The Live OPG Auditor only accepts uploads matching filenames
-   from the 201-image DENTEX test partition; it does not run live
-   inference on arbitrary images (see handleUploadedFile).
-   ========================================================== */
+// DentalCalib-Net UI: reads the precomputed results in data/ and images/ (exported from stage 5) for all five pages
+// the auditor only accepts the 201 DENTEX test filenames; it does not run inference on arbitrary uploads (see handleUploadedFile)
 
 // ---------- Navigation ----------
 const DATA_ROOT = new URL(
@@ -80,12 +59,10 @@ function diagonalDataset() {
   };
 }
 
-// One colour per recalibration method, used on every page (keep in sync with
-// --m-raw / --m-ts / --m-dcn in style.css).
+// one colour per recalibration method on every page; keep in sync with --m-raw/--m-ts/--m-dcn in style.css
 const METHOD_COLORS = { raw: "#C4501E", ts: "#3F5F8F", dcn: "#1E6E63" };
 
-// Mix a hex colour towards white (amount 0..1); used to tell RT-DETR from YOLOv8
-// on charts where both models share the selected method's colour.
+// mixes a hex colour towards white (0..1); separates RT-DETR from YOLOv8 where both share the method colour
 function tint(hex, amount) {
   const n = parseInt(hex.slice(1), 16);
   const mix = c => Math.round(c + (255 - c) * amount);
@@ -254,11 +231,7 @@ async function refreshReliabilityViewer() {
 loadCalibrationData().then(() => refreshReliabilityViewer());
 
 // ---------- Page 4: OOD Degradation Curves (REAL DATA) ----------
-// Spearman rho, its p-value and the Coupled / Decoupled status are computed
-// live from calibration_results.json for the selected method (Raw / TS / DCN),
-// so the chart, the table and the status always describe the same rows.
-// The p-value matches scipy.stats.spearmanr (two-sided, t-approximation, which
-// for n = 5 severity levels has 3 degrees of freedom).
+// rho, p and the status are computed live for the selected method; p matches scipy.stats.spearmanr (two-sided, n = 5, 3 df)
 
 const ALPHA = 0.05;
 const DEG_SEVERITIES = [1, 2, 3, 4, 5];
@@ -352,12 +325,7 @@ function degSpearman(eceSeries, mapSeries) {
   return spearman(mapSeries, eceSeries);
 }
 
-// Status follows thesis Table 18 (data_prep/build_table_18_v2.py):
-//   p >= alpha           -> Stable
-//   p <  alpha, rho <  0 -> Coupled
-//   p <  alpha, rho >  0 -> Decoupled
-// "Stable" means no statistically detectable mAP-ECE relationship with five
-// severity levels; it is not evidence of independence.
+// status as in thesis Table 18: p >= alpha Stable; p < alpha with rho < 0 Coupled, rho > 0 Decoupled (Stable is not evidence of independence)
 function decouplingStatus(rho, p) {
   if (rho == null) return { decoupled: false, significant: false, stable: false, label: "—" };
   const significant = p != null && p < ALPHA;
@@ -366,17 +334,13 @@ function decouplingStatus(rho, p) {
   return { decoupled, significant, stable: false, label: decoupled ? "Decoupled" : "Coupled" };
 }
 
-// Gaussian noise S2-S5 have mAP@0.50 = 0, so the mAP-ECE correlation is a floor
-// effect rather than a coupling result.
+// Gaussian noise S2-S5 have mAP@0.50 = 0, so the correlation there is a floor effect, not a coupling result
 const GAUSSIAN_FLOOR_LABEL = "Floor effect (mAP = 0 at S2-S5)";
 const isGaussianCorruption = corruption => corruption === "gaussian_noise";
 
 let degChart;
 
-// Visual aid only (not a measure defined in the proposal): the severity step
-// where the normalized ECE and mAP trends diverge most from the expected
-// "ECE up, mAP down" relationship. Returns the LATER severity of that step,
-// or null if there is not enough valid data.
+// visual aid only: the severity step where normalised ECE and mAP diverge most; returns the later severity, or null without enough data
 function computeDecouplingSeverity(eceSeries, mapSeries, severities) {
   const valid = severities.map((s, i) => ({ s, ece: eceSeries[i], map: mapSeries[i] }))
     .filter(p => p.ece != null && p.map != null);
@@ -405,8 +369,7 @@ function computeDecouplingSeverity(eceSeries, mapSeries, severities) {
   return worstIdx >= 0 ? valid[worstIdx + 1].s : null;
 }
 
-// Draws one dashed vertical line per marker passed in the chart's
-// plugin options: { markers: [{ severity, color, text }] }
+// draws one dashed vertical line per marker in the plugin options ({ severity, color, text })
 const decouplingLinePlugin = {
   id: "decouplingLine",
   afterDraw(chart, args, opts) {
@@ -445,8 +408,7 @@ const decouplingLinePlugin = {
   },
 };
 
-// Severity-range filter (Appendix 4). Affects the plotted points only.
-// Returns indices into DEG_SEVERITIES; swaps the ends if From > To.
+// severity-range filter (plotted points only); returns indices into DEG_SEVERITIES, swapping the ends if From > To
 function degRange() {
   const a = DEG_SEVERITIES.indexOf(Number(document.getElementById("deg-sev-from")?.value ?? DEG_SEVERITIES[0]));
   const b = DEG_SEVERITIES.indexOf(Number(document.getElementById("deg-sev-to")?.value ?? DEG_SEVERITIES[DEG_SEVERITIES.length - 1]));
@@ -492,8 +454,7 @@ async function renderDegradationChart() {
       tension: 0.2,
     });
 
-    // The decoupling marker is drawn only for curves whose status is Decoupled,
-    // and only if its severity is inside the plotted range.
+    // the decoupling marker is drawn only for Decoupled curves and only inside the plotted range
     const { rho, p } = degSpearman(ece, map);
     if (!isGaussianCorruption(corruption) && decouplingStatus(rho, p).decoupled) {
       const severity = computeDecouplingSeverity(ece, map, DEG_SEVERITIES);
@@ -621,9 +582,7 @@ async function renderDegTable() {
     shown only for Decoupled curves.`;
 }
 
-// Averages over every corrupted condition for the selected model(s) and method:
-// the usable ones (Gaussian noise S2-S5 excluded) and all 20, which is what thesis
-// Tables 14-16 average.
+// averages over the corrupted conditions: the usable ones (Gaussian noise S2-S5 excluded) and all 20, as in thesis Tables 14-16
 async function renderDegAverages() {
   await loadCalibrationData();
 
@@ -684,11 +643,7 @@ document.getElementById("deg-recalib-toggle")?.addEventListener("click", e => {
 updateDegradationPage();
 
 // ---------- Page 2: benchmark explorer table (REAL DATA, pivoted) ----------
-// Every row of calibration_results.json is (model, condition, confidence_type).
-// The pivot below folds the three confidence types (raw / ts / dcn) into one
-// row per (model, condition) so each metric can be shown side by side.
-// The clean baselines are pinned at the top of the table and are never
-// filtered out (Appendix 4); averages and deltas use OOD rows only.
+// rows are pivoted to one per (model, condition) with raw/TS/DCN side by side; clean baselines stay pinned and are never filtered out
 const METRIC_LABELS = { ece: "ECE", mce: "MCE", dece: "D-ECE", map50: "mAP@0.50" };
 const METHODS = ["raw", "ts", "dcn"];
 const METHOD_NAMES = { raw: "Raw", ts: "TS", dcn: "DCN" };
@@ -760,8 +715,7 @@ function applyExplorerFilters(pivoted) {
   });
 }
 
-// The Recalibration filter narrows WHICH method columns are populated,
-// not which rows exist; "All" shows raw, TS and DCN together.
+// the Recalibration filter picks which method columns are filled, not which rows exist
 function visibleMethods() {
   const recal = document.getElementById("f-recal").value;
   const map = { "Raw": ["raw"], "Temp. scaling": ["ts"], "DentalCalib-Net": ["dcn"] };
@@ -782,9 +736,7 @@ const methodTag = (m, value) =>
 
 const showVal = v => (v == null ? "—" : fmt(v));
 
-// ΔECE / ΔMCE / ΔD-ECE = |OOD - clean| for the same model and method, as
-// defined in the proposal. mAP is not a calibration metric and has no
-// proposal-defined delta, so it is shown as the signed change (OOD - clean).
+// deltas are |OOD - clean| per model and method; mAP has no proposal-defined delta, so it is the signed change
 function deltaOf(metric, value, base) {
   if (value == null || base == null) return null;
   return metric === "map50" ? value - base : Math.abs(value - base);
@@ -796,8 +748,7 @@ function showDelta(metric, d) {
   return fmt(d);
 }
 
-// Best value per row: lowest for the calibration errors, highest for mAP.
-// Ties across every shown method are not highlighted (nothing to compare).
+// best value per row: lowest for calibration errors, highest for mAP; ties across all shown methods are not marked
 function bestMethods(r, metric, shownMethods) {
   const vals = shownMethods
     .map(m => [m, r[`${metric}_${m}`]])
@@ -818,10 +769,7 @@ const RV_CONDITION_LABELS = {
 
 const RV_METHOD_LABELS = { ts: "Temperature scaling", dcn: "DentalCalib-Net" };
 
-// Reliability Viewer URL for this row's model / condition. The Viewer would
-// otherwise fall back to Temperature scaling, so the method is always named:
-// the clicked column's method, else the Explorer's recalibration filter, else
-// DentalCalib-Net (the method this project is about).
+// Reliability Viewer link for a row; the method is always named (clicked column, else the Recalibration filter, else DentalCalib-Net)
 function reliabilityHref(r, method) {
   const recal = document.getElementById("f-recal").value;
   const chosen =
@@ -854,8 +802,7 @@ function explorerRowHtml(r, metric, shownMethods, base, pinnedClass) {
     }
     return best.includes(m) ? `<td class="best" title="Best ${METRIC_LABELS[metric]} in this row">${text}</td>` : `<td>${text}</td>`;
   };
-  // The displayed delta follows the proposal (|OOD - clean|, signed for mAP);
-  // its colour uses the signed change: orange = worse than clean, green = better.
+  // delta shows |OOD - clean| (signed for mAP); colour follows the signed change: orange worse than clean, green better
   const dlt = m => {
     if (pinnedClass || !base || !shownMethods.includes(m)) return "<td>—</td>";
     const cur = r[`${metric}_${m}`];
@@ -912,13 +859,10 @@ async function renderResultsTable() {
   const cleanByModel = {};
   pivoted.filter(r => r.condition === "clean").forEach(r => { cleanByModel[r.model] = r; });
 
-  // "All models" splits YOLOv8 and RT-DETR into two side-by-side tables so
-  // they can be compared row by row; a single model keeps one full-width table.
+  // All models: YOLOv8 and RT-DETR in two side-by-side tables; a single model keeps one table
   const split = document.getElementById("f-model").value === "All models";
 
-  // Column headers follow the selected metric (every pane has its own header row).
-  // Split tables are narrow, so they use short headers (Raw / TS / DCN) and the
-  // metric name moves into each table's title; the full name stays as a tooltip.
+  // headers follow the metric; split tables use short Raw/TS/DCN headers with the metric in the title and the full name as tooltip
   METHODS.forEach(m => {
     const full = `${metricLabel} (${METHOD_NAMES[m]})`;
     const fullDelta = `Δ${metricLabel} (${METHOD_NAMES[m]})`;
@@ -955,10 +899,7 @@ async function renderResultsTable() {
   });
   syncPaneScroll(panes.map(p => p.el.querySelector(".table-card")));
 
-  // Summary cards: average over the filtered OOD rows for the selected method.
-  // With Recalibration = All the main value is Raw, and TS / DCN averages are
-  // listed underneath. Deltas compare against the clean baseline of the same
-  // method (and the same model filter).
+  // summary cards: average of the filtered OOD rows; with Recalibration = All the big value is Raw and TS/DCN sit below; deltas use the clean baseline
   const avg = arr => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null);
   const cardMethod = methods.length === 1 ? methods[0] : "raw";
 
@@ -1204,8 +1145,7 @@ function calibrationInterpretation(binEntry) {
   return { text: "Roughly calibrated, with some bin-level deviation", cls: "good" };
 }
 
-// Signed difference only (RT-DETR minus YOLOv8). No "better" verdict: per-image
-// values are dominated by low-score detections, so they are not a model ranking.
+// signed difference only (RT-DETR minus YOLOv8), no better/worse verdict: per-image values are dominated by low-score detections
 function modelDifference(yoloVal, rtVal, label) {
   if (!Number.isFinite(yoloVal) || !Number.isFinite(rtVal)) {
     return { text: `${label} unavailable per image`, cls: "" };
@@ -1215,11 +1155,8 @@ function modelDifference(yoloVal, rtVal, label) {
   return { text: `RT-DETR − YOLOv8: ${sign}${Math.abs(diff).toFixed(3)} (this image only)`, cls: "" };
 }
 
-// Appendix 4: delta indicator showing ECE and MCE improvement relative to raw,
-// plus the detection count, because per-image metrics on a handful of boxes
-// are noisy and should not be read like the test-set benchmark numbers.
-// Display-only: boxes below this score are not drawn. The metrics always use
-// every saved detection, so they stay comparable to the benchmark numbers.
+// delta indicator: ECE and MCE improvement relative to raw plus the detection count (per-image metrics on a few boxes are noisy)
+// display only: boxes below this score are not drawn; the metrics still use every saved detection
 const DISPLAY_MIN_CONF = 0.25;
 
 function showRecalDelta(prefix, method, raw, current, nDetections, nShown) {
@@ -1467,9 +1404,7 @@ function pageHash(page, params = {}) {
 }
 
 // ---------- Navigation: page + filter state live in the URL hash ----------
-// Format: #explorer?f-model=YOLOv8&f-metric=MCE. Only values that differ from
-// the page defaults are written, so links stay short. Back/forward, reloads and
-// shared links all restore the same page and filters.
+// format #explorer?f-model=YOLOv8&f-metric=MCE; only non-default values are written, so links stay short and back/forward restore the page
 (() => {
   const PAGE_CONTROLS = {
     auditor: ["oodCondition", "severity", "recalMethod"],
@@ -1481,8 +1416,7 @@ function pageHash(page, params = {}) {
   const REFRESH = {
     auditor: params => {
       updateConditionInfo();
-      // arriving from a link (e.g. a Degradation point) with an image already
-      // chosen: show that condition straight away
+      // arriving from a link with an image already chosen: show that condition straight away
       if (params.toString() && selectedFilename) el("runInference")?.click();
       else if (params.toString()) {
         setUploadStatus("Choose an image to view the selected condition.");

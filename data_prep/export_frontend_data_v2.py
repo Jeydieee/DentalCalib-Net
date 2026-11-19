@@ -1,17 +1,5 @@
-"""Export the v2 results to frontend/data/ (calibration, per-image, NLL).
-
-Nothing is recomputed: every metric is read from the existing v2 outputs and
-only reformatted for the frontend.
-
-  stage5_outputs/calibration_results_v2.csv   -> frontend/data/calibration_results.json
-  stage4_outputs/temperature_scaling_params.json  (clean-fit T, added to TS rows)
-  stage4_outputs/quadrant_labeled_predictions_v2/ -> frontend/data/per_image/*.json
-  stage5_outputs/nll_results.csv              -> frontend/data/nll_results.json
-
-Run from the repo root:  python data_prep/export_frontend_data_v2.py
-Needs the local (git-ignored) stage4_outputs/quadrant_labeled_predictions_v2/.
-The committed JSON in frontend/data/ is the artifact the website serves.
-"""
+# exports the v2 results to frontend/data/ in the schema the website reads (no metric is recomputed)
+# needs the local stage4_outputs/quadrant_labeled_predictions_v2/; run from the repo root
 try:
     from .paths import project_path
 except ImportError:

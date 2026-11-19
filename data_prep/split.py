@@ -1,3 +1,4 @@
+# stratified 60/20/20 split of image IDs by impacted-count bucket (seed 42); writes train/val/test_ids.csv
 import json
 import pandas as pd
 from collections import Counter
@@ -10,6 +11,7 @@ def load_labels(path='strat_labels.json'):
 
 def stratified_split(image_ids, y, seed=42):
     train_ids, temp_ids, y_train, y_temp = train_test_split(
+        # 60% train; the other 40% is split in half below into validation and test
         image_ids, y, test_size=0.40, stratify=y, random_state=seed
     )
     val_ids, test_ids, y_val, y_test = train_test_split(

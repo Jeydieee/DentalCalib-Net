@@ -1,4 +1,5 @@
-﻿try:
+﻿# thesis Table 19: Mann-Whitney U on quadrant RMSD, YOLOv8 vs RT-DETR, at S1/S3/S5; reads quadrant_labeled_predictions_v2/
+try:
     from .paths import project_path, raw_data_path
 except ImportError:
     from paths import project_path, raw_data_path

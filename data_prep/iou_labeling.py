@@ -1,3 +1,4 @@
+# IoU and ground-truth helpers for the labeling scripts, with a small demo on test images
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

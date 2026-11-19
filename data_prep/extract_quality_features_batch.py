@@ -1,3 +1,4 @@
+# quality features (Laplacian variance, pixel std, JPEG block score) for validation, test and corrupted test images
 try:
     from .paths import project_path, raw_data_path
 except ImportError:

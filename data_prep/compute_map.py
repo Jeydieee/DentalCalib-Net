@@ -1,3 +1,4 @@
+# mAP@0.50 with greedy one-detection-per-box matching and all-point interpolation; imported elsewhere, also a CLI
 from __future__ import annotations
 
 import argparse
