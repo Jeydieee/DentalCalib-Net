@@ -22,7 +22,15 @@ export DENTEX_RAW_DATA_ROOT="/datasets/DENTEX 2023"
 
 The auditor displays precomputed predictions; it does not run YOLOv8 or RT-DETR on arbitrary uploads. Only the 201 supported DENTEX test images, using their original filenames, have saved predictions.
 
-The generated auditor assets are excluded from Git by `.gitignore`. A fresh clone needs copies of the complete `frontend/data/` and `frontend/images/` folders from a shared drive or from a teammate who has generated them. Keep their existing directory structure. Without those assets, the auditor cannot validate uploads or show predictions.
+`frontend/data/` holds the v2 results as committed JSON and is the artifact the website serves. `frontend/images/` (the 201 test images and their corrupted versions, about 3 GB) is excluded from Git by `.gitignore`; a fresh clone needs a copy from a shared drive or from a teammate. Keep its directory structure. Without the images, the auditor cannot draw the radiographs.
+
+To regenerate `frontend/data/`, run these from the repo root. They need the local, git-ignored `stage4_outputs/quadrant_labeled_predictions_v2/` and the tracked `stage5_outputs/` v2 files; they only reformat existing results and do not change any metric:
+
+```powershell
+python data_prep/export_frontend_data_v2.py
+python data_prep/export_reliability_bins_v2.py
+python data_prep/verify_frontend_v2.py
+```
 
 Serve the frontend over HTTP so browsers can fetch its JSON data files:
 

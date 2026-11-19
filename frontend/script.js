@@ -1,5 +1,5 @@
 /* ==========================================================
-   DentCalib UI — Confidence Calibration Benchmark for
+   DentalCalib-Net UI — Confidence Calibration Benchmark for
    Impacted Tooth Detection (YOLOv8 / RT-DETR / DentalCalib-Net).
 
    Data sources: precomputed calibration metrics, reliability
@@ -352,18 +352,24 @@ function degSpearman(eceSeries, mapSeries) {
   return spearman(mapSeries, eceSeries);
 }
 
-// Status follows Table 18 (data_prep/build_table_18.py):
+// Status follows thesis Table 18 (data_prep/build_table_18_v2.py):
 //   p >= alpha           -> Stable
 //   p <  alpha, rho <  0 -> Coupled
-//   p <  alpha, rho >= 0 -> Decoupled
-// "Stable" is the authors' own label, not defined in the proposal text.
+//   p <  alpha, rho >  0 -> Decoupled
+// "Stable" means no statistically detectable mAP-ECE relationship with five
+// severity levels; it is not evidence of independence.
 function decouplingStatus(rho, p) {
   if (rho == null) return { decoupled: false, significant: false, stable: false, label: "—" };
   const significant = p != null && p < ALPHA;
-  if (!significant) return { decoupled: false, significant, stable: true, label: "Stable" };
-  const decoupled = rho >= 0;
+  if (!significant || rho === 0) return { decoupled: false, significant, stable: true, label: "Stable" };
+  const decoupled = rho > 0;
   return { decoupled, significant, stable: false, label: decoupled ? "Decoupled" : "Coupled" };
 }
+
+// Gaussian noise S2-S5 have mAP@0.50 = 0, so the mAP-ECE correlation is a floor
+// effect rather than a coupling result.
+const GAUSSIAN_FLOOR_LABEL = "Floor effect (mAP = 0 at S2-S5)";
+const isGaussianCorruption = corruption => corruption === "gaussian_noise";
 
 let degChart;
 
@@ -489,13 +495,20 @@ async function renderDegradationChart() {
     // The decoupling marker is drawn only for curves whose status is Decoupled,
     // and only if its severity is inside the plotted range.
     const { rho, p } = degSpearman(ece, map);
-    if (decouplingStatus(rho, p).decoupled) {
+    if (!isGaussianCorruption(corruption) && decouplingStatus(rho, p).decoupled) {
       const severity = computeDecouplingSeverity(ece, map, DEG_SEVERITIES);
       if (severity != null && severity >= minSev && severity <= maxSev) {
         markers.push({ severity, color: colors[model], text: `${label}: decoupling point (S${severity})` });
       }
     }
   });
+
+  const hint = document.getElementById("deg-chart-hint");
+  if (hint) {
+    hint.textContent = isGaussianCorruption(corruption)
+      ? "Gaussian noise S2-S5 are degenerate (mAP = 0): the points are shown but flagged, and the status is a floor effect. Click a severity to open it in the Live OPG Auditor."
+      : "Click a severity on the chart to open that condition in the Live OPG Auditor.";
+  }
 
   const ctx = document.getElementById("chart-degradation");
   if (degChart) degChart.destroy();
@@ -519,7 +532,19 @@ async function renderDegradationChart() {
         });
       },
       scales: {
-        x: { title: { display: true, text: "OOD severity" }, grid: { display: false } },
+        x: {
+          title: { display: true, text: "OOD severity" },
+          grid: { display: false },
+          ticks: {
+            // Gaussian noise S2-S5 are degenerate (mAP = 0): shown, but flagged
+            callback(value) {
+              const label = this.getLabelForValue(value);
+              return isGaussianCorruption(corruption) && Number(label) >= 2
+                ? [String(label), "degenerate: mAP = 0"]
+                : label;
+            },
+          },
+        },
         // Both axes start at zero so neither series is visually exaggerated.
         y: { position: "left", min: 0, title: { display: true, text: "ECE (left axis)" }, grid: { color: "#EEEBE1" } },
         y1: { position: "right", min: 0, max: 1, title: { display: true, text: "mAP@0.50 (right axis)" }, grid: { display: false } },
@@ -544,18 +569,22 @@ async function renderDegTable() {
     const { ece, map } = degSeries(model, corruption, method);
     const { rho, p } = degSpearman(ece, map);
     const status = decouplingStatus(rho, p);
+    const floor = isGaussianCorruption(corruption);
     return {
       model: model === "yolov8" ? "YOLOv8" : "RT-DETR",
       rho,
       p,
       status,
-      decSeverity: status.decoupled ? computeDecouplingSeverity(ece, map, DEG_SEVERITIES) : null,
+      floor,
+      decSeverity: !floor && status.decoupled ? computeDecouplingSeverity(ece, map, DEG_SEVERITIES) : null,
       ece5: ece[4],
       map5: map[4],
     };
   });
 
   const fmtP = p => (p == null ? "—" : p < 0.0005 ? "<0.001" : p.toFixed(4));
+  // Thesis Table 18 reports Temperature Scaling only
+  const notReported = method === "ts" ? "" : '<small class="not-reported">not reported in the thesis</small>';
 
   const tbody = document.querySelector("#deg-table tbody");
   tbody.innerHTML = rows.map(r => `
@@ -567,7 +596,9 @@ async function renderDegTable() {
       <td>${r.decSeverity != null ? "S" + r.decSeverity : "—"}</td>
       <td>${r.ece5 != null ? fmt(r.ece5) : "—"}</td>
       <td>${r.map5 != null ? r.map5.toFixed(3) : "—"}</td>
-      <td class="${r.status.decoupled ? "status-bad" : r.status.stable ? "" : "status-good"}">${r.status.label}</td>
+      <td class="${r.floor ? "status-floor" : r.status.decoupled ? "status-bad" : r.status.stable ? "" : "status-good"}">${
+        r.floor ? GAUSSIAN_FLOOR_LABEL : r.status.label
+      }${notReported}</td>
     </tr>`).join("");
 
   document.getElementById("deg-note").innerHTML = `
@@ -577,19 +608,64 @@ async function renderDegTable() {
     |ρ| ≥ 0.878 is needed for significance at α = ${ALPHA}.
     The severity range filter changes only the plotted curves; ρ, p and the
     status above always use S1–S5.<br />
-    <b>Status (as in Table 18):</b> p ≥ α is <b>Stable</b> (no statistically detectable
-    mAP–ECE relationship; this label is the authors' own and is not defined in the
-    proposal text). With p &lt; α, a negative ρ is <b>Coupled</b> (accuracy and calibration
-    degrade together) and a non-negative ρ is <b>Decoupled</b> (calibration degrades
-    independently of accuracy, the dangerous failure mode).<br />
+    <b>Status (as in Table 18):</b> p ≥ α is <b>Stable</b>; with p &lt; α, ρ &lt; 0 is
+    <b>Coupled</b> (accuracy and calibration degrade together) and ρ &gt; 0 is
+    <b>Decoupled</b> (calibration degrades independently of accuracy, the dangerous
+    failure mode). <b>Stable</b> = no statistically detectable mAP–ECE relationship
+    with 5 severity levels; not evidence of independence. Gaussian noise rows show
+    a <b>floor effect</b> because mAP = 0 at S2–S5. Table 18 reports Temperature
+    Scaling only; Raw and DCN rows are computed the same way but are not reported
+    in the thesis.<br />
     <b>Decoupling severity</b> is a visual aid, not a measure defined in the proposal:
     the severity step where the normalized ECE and mAP trends diverge most. It is
     shown only for Decoupled curves.`;
 }
 
+// Averages over every corrupted condition for the selected model(s) and method:
+// the usable ones (Gaussian noise S2-S5 excluded) and all 20, which is what thesis
+// Tables 14-16 average.
+async function renderDegAverages() {
+  await loadCalibrationData();
+
+  const models = degModelsSelected(document.getElementById("deg-model").value);
+  const method = degRecalMethod();
+  const mean = (rows, key) => {
+    const vals = rows.map(r => r[key]).filter(v => v != null);
+    return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+  };
+  const cell = (rows, key) => {
+    const v = mean(rows, key);
+    return v == null ? "—" : fmt(v);
+  };
+
+  document.getElementById("deg-avg-title").textContent =
+    `Averages over the corrupted conditions — ${DEG_METHOD_NAMES[method]}`;
+
+  const html = models.map(model => {
+    const all = calibrationData.filter(
+      r => r.model === model && r.confidence_type === method && r.corruption_type !== "none"
+    );
+    const usable = all.filter(r => !r.degenerate);
+    const name = model === "yolov8" ? "YOLOv8" : "RT-DETR";
+    const row = (label, rows) => `
+      <tr>
+        <td>${name}</td>
+        <td>${label}</td>
+        <td>${cell(rows, "ece")}</td>
+        <td>${cell(rows, "mce")}</td>
+        <td>${cell(rows, "dece")}</td>
+        <td>${cell(rows, "map50")}</td>
+      </tr>`;
+    return row(`Average (${usable.length} usable)`, usable) +
+      row(`Average (all ${all.length}, as in thesis Tables 14–16)`, all);
+  }).join("");
+  document.querySelector("#deg-avg-table tbody").innerHTML = html;
+}
+
 function updateDegradationPage() {
   renderDegradationChart();
   renderDegTable();
+  renderDegAverages();
 }
 
 // Filters apply as soon as they change; there is no separate "Update chart" button.
@@ -629,10 +705,6 @@ function modelName(key) {
   return key === "yolov8" ? "YOLOv8" : "RT-DETR";
 }
 
-// Optimized Temperature Scaling parameter, one per model, learned on the
-// validation logits (stage4_outputs/temperature_scaling_params.json).
-const TEMPERATURE_LOOKUP = { yolov8: 1.5669029187255183, rtdetr: 0.9256808418850526 };
-
 function pivotByCondition(rows) {
   const groups = {};
   for (const r of rows) {
@@ -643,16 +715,17 @@ function pivotByCondition(rows) {
         condition: r.condition,
         corruption_type: r.corruption_type,
         severity: r.severity,
+        // Gaussian noise S2-S5: mAP@0.50 = 0 (flag comes from the export)
+        degenerate: !!r.degenerate,
       };
     }
     const g = groups[key];
     Object.keys(METRIC_LABELS).forEach(m => {
       g[`${m}_${r.confidence_type}`] = r[m];
     });
-    // Optimized temperature: only meaningful on the TS row. Requires the
-    // export to include a "temperature" field; otherwise the column shows "—".
+    // Optimized temperature (clean-fit, stored on the TS rows of the export).
     if (r.confidence_type === "ts") {
-      g.temperature = r.temperature ?? TEMPERATURE_LOOKUP[r.model] ?? null;
+      g.temperature = r.temperature ?? null;
     }
   }
   return Object.values(groups);
@@ -771,7 +844,8 @@ function reliabilityLink(r) {
 
 function explorerRowHtml(r, metric, shownMethods, base, pinnedClass) {
   const cls = pinnedClass ? ` class="pinned-row ${pinnedClass}"` : "";
-  const best = pinnedClass ? [] : bestMethods(r, metric, shownMethods);
+  // degenerate rows (mAP = 0, near-empty predictions) are not ranked or toned
+  const best = pinnedClass || r.degenerate ? [] : bestMethods(r, metric, shownMethods);
   const val = m => {
     let text = shownMethods.includes(m) ? showVal(r[`${metric}_${m}`]) : "—";
     // TS and DCN values open that method's reliability diagram
@@ -790,7 +864,7 @@ function explorerRowHtml(r, metric, shownMethods, base, pinnedClass) {
     if (d == null) return "<td>—</td>";
     const signed = cur - ref;
     const worse = metric === "map50" ? signed < 0 : signed > 0;
-    const tone = signed === 0 ? "" : worse ? "d-bad" : "d-good";
+    const tone = signed === 0 || r.degenerate ? "" : worse ? "d-bad" : "d-good";
     const tip = `${METRIC_LABELS[metric]} ${fmt(ref)} (clean) → ${fmt(cur)}`;
     return `<td class="${tone}" title="${tip}">${showDelta(metric, d)}</td>`;
   };
@@ -798,7 +872,9 @@ function explorerRowHtml(r, metric, shownMethods, base, pinnedClass) {
   return `
     <tr${cls}>
       <td>${modelName(r.model)}</td>
-      <td class="cond-cell">${conditionLabel(r)} ${reliabilityLink(r)}</td>
+      <td class="cond-cell">${conditionLabel(r)} ${reliabilityLink(r)}${
+        r.degenerate ? '<small class="deg-flag" title="Excluded from the 16-usable average">degenerate: mAP = 0</small>' : ""
+      }</td>
       <td>${r.condition === "clean" ? "—" : "S" + r.severity}</td>
       ${val("raw")}
       ${val("ts")}

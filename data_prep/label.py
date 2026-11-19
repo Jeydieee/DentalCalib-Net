@@ -1,7 +1,15 @@
+try:
+    from .paths import project_path
+except ImportError:
+    from paths import project_path
+
 import json
 from collections import defaultdict, Counter
 
-def load_merged(path='dentex_merged_1005.json'):
+MERGED_JSON = project_path("data_prep", "repool_output", "dentex_merged_1005.json")
+STRAT_LABELS = project_path("data_prep", "label_output", "strat_labels.json")
+
+def load_merged(path=MERGED_JSON):
     with open(path) as f:
         return json.load(f)
 
@@ -22,7 +30,7 @@ def build_labels(merged, counts):
     y = [bucket(counts[iid]) for iid in image_ids]
     return image_ids, y
 
-def main(merged_path='dentex_merged_1005.json', out_path='strat_labels.json'):
+def main(merged_path=MERGED_JSON, out_path=STRAT_LABELS):
     merged = load_merged(merged_path)
     counts = count_impacted(merged)
     image_ids, y = build_labels(merged, counts)

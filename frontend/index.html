@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DentCalib — Confidence Calibration Benchmark</title>
+    <title>DentalCalib-Net — Confidence Calibration Benchmark</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="data:," />
   </head>
@@ -34,7 +34,7 @@
        <div class="sidebar-inner">
         <div class="brand">
           <div class="brand-name">
-            <span class="brand-full">DentCalib</span
+            <span class="brand-full">DentalCalib-Net</span
             ><span class="brand-mark" aria-hidden="true">DC</span>
           </div>
           <div class="brand-sub">
@@ -70,7 +70,7 @@
           <div class="ctx-tags">
             <span class="tag">DENTEX 2023</span>
             <span class="tag">4 corruption types</span>
-            <span class="tag">20 OOD conditions (S1–S5)</span>
+            <span class="tag">20 corrupted conditions (16 usable; Gaussian noise S2-S5 degenerate)</span>
           </div>
         </div>
        </div>
@@ -519,7 +519,7 @@
           <div class="deg-chart-wrap">
             <canvas id="chart-degradation"></canvas>
           </div>
-          <p class="chart-hint">
+          <p class="chart-hint" id="deg-chart-hint">
             Click a severity on the chart to open that condition in the Live
             OPG Auditor.
           </p>
@@ -536,6 +536,24 @@
                   <th>ECE@S5</th>
                   <th>mAP@S5</th>
                   <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- populated by script.js -->
+              </tbody>
+            </table>
+          </div>
+          <div class="card-title deg-avg-title" id="deg-avg-title">Averages over the corrupted conditions</div>
+          <div class="card table-card">
+            <table id="deg-avg-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Average</th>
+                  <th>ECE</th>
+                  <th>MCE</th>
+                  <th>D-ECE</th>
+                  <th>mAP@0.50</th>
                 </tr>
               </thead>
               <tbody>
@@ -609,6 +627,12 @@
                 <p>
                   Quality-conditioned correction, designed to apply larger
                   adjustments to degraded images and smaller ones to clean images.
+                </p>
+                <p class="compare-note">
+                  DentalCalib-Net is trained on clean and corrupted
+                  validation images (the same four corruption types at five
+                  severities). Test results are for held-out images with
+                  corruption types seen in training.
                 </p>
               </div>
             </div>
