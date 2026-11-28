@@ -1,4 +1,4 @@
-# ECE and mAP@0.50 across the 21 conditions, one plot per model and method (final results).
+# ECE and mAP@0.50 across the 21 conditions, one plot per model and method, sized for a portrait letter page (6 in wide).
 try:
     from .paths import project_path
 except ImportError:
@@ -17,8 +17,11 @@ DEFAULT_OUT_DIR = project_path("stage5_outputs", "ood_degradation_plots_v2")
 
 MODELS = ["yolov8", "rtdetr"]
 METHODS = ["raw", "ts", "dcn"]
+MODEL_NAMES = {"yolov8": "YOLOv8", "rtdetr": "RT-DETR"}
+METHOD_NAMES = {"raw": "Raw confidence", "ts": "Temperature scaling", "dcn": "DentalCalib-Net"}
 METHOD_COLORS = {"raw": "#C4501E", "ts": "#3F5F8F", "dcn": "#1E6E63"}  # same as the website
-CORRUPTIONS = ["gaussian_noise", "motion_blur", "brightness_variation", "jpeg_compression"]
+CORRUPTIONS = {"gaussian_noise": "Gaussian noise", "motion_blur": "Motion blur",
+               "brightness_variation": "Brightness variation", "jpeg_compression": "JPEG compression"}
 CONDITIONS = ["clean"] + [f"{c}_S{s}" for c in CORRUPTIONS for s in range(1, 6)]
 
 # mAP@0.50 is 0 for these, so they are drawn but left out of the correlation
@@ -50,31 +53,41 @@ def plot_degradation(results, model, method, out_dir):
     rho, p, significant = spearman_result(model, method)
     ece = [float(results[(model, c, method)]["ece"]) for c in CONDITIONS]
     map50 = [float(results[(model, c, method)]["map50"]) for c in CONDITIONS]
-    x = range(len(CONDITIONS))
+    x = list(range(len(CONDITIONS)))
+    color = METHOD_COLORS[method]
 
-    fig, ax1 = plt.subplots(figsize=(14, 5))
-    ax1.plot(x, ece, color=METHOD_COLORS[method], marker="o", markersize=4, label="ECE")
-    ax1.set_ylabel("ECE", color=METHOD_COLORS[method])
-    ax1.set_xticks(list(x))
-    ax1.set_xticklabels(CONDITIONS, rotation=90, fontsize=7)
-    ax1.set_xlabel("Condition (clean, then 4 corruption types x 5 severities)")
+    fig, ax1 = plt.subplots(figsize=(6.0, 4.6))
+    l1, = ax1.plot(x, ece, color=color, lw=1.6, marker="o", ms=3.5, label="ECE (left axis)")
+    ax1.set_ylabel("ECE", color=color, fontsize=8)
+    ax1.tick_params(labelsize=7)
+    ax1.set_xticks(x)
+    # short tick labels; the corruption name sits under each group of five severities
+    ax1.set_xticklabels(["clean"] + [f"S{s}" for _ in CORRUPTIONS for s in range(1, 6)], fontsize=6)
+    ax1.set_xlim(-0.6, len(CONDITIONS) - 0.4)
 
     ax2 = ax1.twinx()
-    ax2.plot(x, map50, color="dimgray", linestyle="--", marker="s", markersize=4, label="mAP@0.50")
-    ax2.set_ylabel("mAP@0.50", color="dimgray")
+    l2, = ax2.plot(x, map50, color="dimgray", linestyle="--", lw=1.3, marker="s", ms=3, label="mAP@0.50 (right axis)")
+    ax2.set_ylabel("mAP@0.50", color="dimgray", fontsize=8)
+    ax2.tick_params(labelsize=7)
 
     for i, c in enumerate(CONDITIONS):
         if c in DEGENERATE:
             ax1.axvspan(i - 0.5, i + 0.5, color="lightgray", alpha=0.5)
-    ax1.text(3.5, 0.5, "degenerate\n(mAP = 0)\nnot in the\ncorrelation", ha="center", va="center",
-             fontsize=8, transform=ax1.get_xaxis_transform())
+    ax1.text(3.5, 0.5, "degenerate\n(mAP = 0),\nnot in the\ncorrelation", ha="center", va="center",
+             fontsize=6, transform=ax1.get_xaxis_transform())
+    for boundary in (0.5, 5.5, 10.5, 15.5):
+        ax1.axvline(boundary, color="gray", lw=0.6, ls=":")
+    for k, name in enumerate(CORRUPTIONS.values()):
+        ax1.text(3 + 5 * k, -0.11, name, ha="center", va="top", fontsize=7, transform=ax1.get_xaxis_transform())
 
-    ax1.set_title(f"{model.upper()} - {method.upper()}\n"
-                  f"Spearman rho over the 17 usable conditions = {rho:.3f} "
-                  f"(Bonferroni p = {p:.3f}) - {status_label(rho, significant)}", fontsize=11)
+    ax1.set_title(f"{MODEL_NAMES[model]}: {METHOD_NAMES[method]}\n"
+                  f"Spearman rho over the 17 usable conditions = {rho:.3f}\n"
+                  f"Bonferroni p = {p:.3f}: {status_label(rho, significant)}", fontsize=8.5)
+    ax1.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="upper center", bbox_to_anchor=(0.5, -0.2),
+               ncol=2, fontsize=7.5, frameon=False)
     fig.tight_layout()
     out_path = f"{out_dir}/{model}_{method}_full_degradation.png"
-    fig.savefig(out_path, dpi=150)
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"{model} / {method}: rho={rho:.3f}, p_bonferroni={p:.3f} -> {out_path}")
 

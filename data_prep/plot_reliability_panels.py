@@ -1,4 +1,4 @@
-# Five-panel reliability figure (S1-S5) per model and corruption type, raw / TS / DentalCalib-Net in every panel.
+# Five-panel reliability figure (S1-S5) per model and corruption type, sized for a portrait letter page (6 in wide).
 try:
     from .paths import project_path
 except ImportError:
@@ -18,18 +18,20 @@ from plot_reliability_combined import (CORRUPTIONS, DEGENERATE, FIELDS, MODEL_NA
 DEFAULT_OUT_DIR = project_path("stage5_outputs", "reliability_diagrams_5panel")
 SEVERITIES = range(1, 6)
 
-# thinner than the single-panel figures so five panels stay readable
-PANEL_STYLE = {m: {**s, "lw": s["lw"] * 0.75, "ms": s["ms"] * 0.7} for m, s in STYLE.items()}
+# thinner lines and smaller markers than the single-panel figures, since each panel is only about 1.6 in wide
+PANEL_STYLE = {m: {**s, "lw": s["lw"] * 0.55, "ms": s["ms"] * 0.5} for m, s in STYLE.items()}
 SHORT = {"raw": "raw", "ts": "TS", "dcn": "DCN"}
 
 
 def plot_panels(pred_dir, table_ece, model, corruption, out_path):
-    fig, axes = plt.subplots(1, 5, figsize=(17, 4.9), sharey=True)
-    for ax, severity in zip(axes, SEVERITIES):
+    # 2 rows x 3 columns: S1-S3 on top, S4-S5 below, legend in the sixth cell
+    fig, axes = plt.subplots(2, 3, figsize=(6.0, 5.6), sharey="row")
+    cells = list(axes.flat)
+    for ax, severity in zip(cells[:5], SEVERITIES):
         condition = f"{corruption}_S{severity}"
         preds = load_predictions(pred_dir, model, condition)
         labels = [int(p["label"]) for p in preds]
-        ax.plot([0, 1], [0, 1], linestyle="--", color="black", lw=1, alpha=0.6, label="Perfect calibration", zorder=1)
+        ax.plot([0, 1], [0, 1], linestyle="--", color="black", lw=0.8, alpha=0.6, label="Perfect calibration", zorder=1)
 
         eces = {}
         for method in ("raw", "ts", "dcn"):
@@ -42,20 +44,27 @@ def plot_panels(pred_dir, table_ece, model, corruption, out_path):
             ax.plot(stats["confidence"], stats["accuracy"], color=st["color"], lw=st["lw"], marker=st["marker"],
                     ms=st["ms"], alpha=st["alpha"], zorder=st["zorder"], label=st["label"])
 
-        note = f"n = {len(preds)}" + (", degenerate (mAP = 0)" if condition in DEGENERATE else "")
-        ax.set_title(f"Severity {severity}\n{note}", fontsize=11)
-        ax.set_xlabel("Mean predicted confidence\nECE: " + " | ".join(f"{SHORT[m]} {eces[m]:.4f}" for m in eces),
-                      fontsize=9)
+        title = f"S{severity} (n = {len(preds)})"
+        if condition in DEGENERATE:
+            title += "\ndegenerate: mAP = 0"
+        ax.set_title(title, fontsize=7.5)
+        ax.set_xlabel(f"Mean predicted confidence\nECE  raw {eces['raw']:.4f}  TS {eces['ts']:.4f}\nDCN {eces['dcn']:.4f}",
+                      fontsize=6.5)
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
+        ax.set_xticks([0, 0.5, 1])
+        ax.set_yticks([0, 0.5, 1])
+        ax.tick_params(labelsize=6.5)
         ax.set_box_aspect(1)
         ax.grid(alpha=0.25)
-    axes[0].set_ylabel("Observed accuracy", fontsize=11)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Observed accuracy", fontsize=7)
 
-    handles, names = axes[0].get_legend_handles_labels()
-    fig.legend(handles, names, loc="lower center", ncol=4, frameon=False, fontsize=11)
-    fig.suptitle(f"{MODEL_NAMES[model]}: {CORRUPTIONS[corruption].lower()}", fontsize=14)
-    fig.tight_layout(rect=(0, 0.13, 1, 0.97))
+    handles, names = cells[0].get_legend_handles_labels()
+    cells[5].axis("off")
+    cells[5].legend(handles, names, loc="center", fontsize=7.5, frameon=False)
+    fig.suptitle(f"{MODEL_NAMES[model]}: {CORRUPTIONS[corruption].lower()}", fontsize=10, y=0.995)
+    fig.tight_layout(rect=(0, 0, 1, 0.975), h_pad=1.0, w_pad=0.6)
     fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
