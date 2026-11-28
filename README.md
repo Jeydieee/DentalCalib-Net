@@ -100,7 +100,7 @@ Notes on the table:
 - `compile_table_9.py` reads `stage5_outputs/calibration_results.json`, the default output name of `run_all_calibration_metrics.py`.
 - `run_statistical_tests_v2_all21.py` has the same default output names as `run_statistical_tests_v2.py`. Pass `--out-json` and `--out-csv` so one does not overwrite the other.
 - Gaussian noise S2-S5 are degenerate (mAP@0.50 = 0), so the 17 usable conditions are used for the statistical tests, and the website marks them.
-- `plot_reliability_diagrams.py` and `plot_ood_degradation.py` draw the figures into `stage5_outputs/reliability_diagrams_v2/` and `ood_degradation_plots_v2/`.
+- `plot_reliability_diagrams.py` draws the single-panel diagrams into `stage5_outputs/reliability_diagrams_v2/`. `plot_ood_degradation.py` draws the ECE and mAP@0.50 plots for both versions into `stage5_outputs/ood_degradation_plots_v1/` and `ood_degradation_plots_v2/`.
 - `plot_reliability_combined.py` draws one reliability diagram per model and condition with raw, TS and DentalCalib-Net together, for both versions, into `stage5_outputs/reliability_diagrams_combined/v1/` and `v2/`.
 - `plot_reliability_panels.py` draws the same diagrams as one five-panel figure (S1 to S5) per model and corruption type into `stage5_outputs/reliability_diagrams_5panel/v1/` and `v2/`.
 
